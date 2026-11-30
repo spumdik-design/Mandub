@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="تطبيق مندوب لربط الماركتات بمكاتب وتجار الجملة وإدارة السائقين والطلبات بالدينار العراقي" />
+  <title>مندوب | منصة الجملة والماركتات وإدارة التوصيل</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+            heading: ['Tajawal', 'Cairo', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f172a'
+            },
+            accent: {
+              500: '#10b981',
+              600: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
+
+  <!-- Top Header & Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="headerBrandName" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">مندوب</h1>
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                د.ع IQD
+              </span>
+            </div>
+            <p class="text-xs text-slate-300">منصة الجملة والماركتات وإدارة التوصيل السحابية</p>
+          </div>
+        </div>
+
+        <!-- Portal Switcher -->
+        <nav aria-label="البوابات الرئيسية" class="flex items-center gap-1.5 sm:gap-2 bg-slate-800/90 p-1.5 rounded-2xl border border-slate-700 overflow-x-auto max-w-full">
+          <button
+            id="navClientBtn"
+            type="button"
+            onclick="switchPortal('client')"
+            class="portal-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow">
+            <span>🛒</span>
+            <span>بوابة العميل (الماركت)</span>
+          </button>
+
+          <button
+            id="navSupplierBtn"
+            type="button"
+            onclick="switchPortal('supplier')"
+            class="portal-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/70">
+            <span>🏪</span>
+            <span>بوابة المورد (التاجر)</span>
+          </button>
+
+          <button
+            id="navOwnerBtn"
+            type="button"
+            onclick="switchPortal('owner')"
+            class="portal-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/70">
+            <span>👑</span>
+            <span>بوابة المالك</span>
+          </button>
+        </nav>
+
+        <!-- Cart & Rights Actions -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openRightsModal()"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+            <span>©️</span>
+            <span class="hidden md:inline">الحقوق والمطور</span>
+          </button>
+
+          <button
+            id="cartHeaderBtn"
+            type="button"
+            onclick="openCartModal()"
+            class="relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow flex items-center gap-2">
+            <span>🧺</span>
+            <span>السلة</span>
+            <span id="cartCountBadge" class="px-2 py-0.5 rounded-full bg-slate-950 text-emerald-400 text-xs font-extrabold">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ============================================================ -->
+    <!-- PORTAL 1: CLIENT / MARKET PORTAL (بوابة العميل - صاحب الماركت) -->
+    <!-- ============================================================ -->
+    <section id="portalClient" class="space-y-6">
+      <!-- Active Market Profile & Quick Order Stats -->
+      <div class="bg-gradient-to-l from-blue-900 via-blue-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-blue-700/40">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-blue-100">
+              <span>🏪 بوابة صاحب الماركت</span>
+              <span>•</span>
+              <span id="activeMarketCreditBadge" class="text-emerald-300">الدفع الآجل متاح</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">اطلب بضاعة الجملة لماركتك من عدة مكاتب وتجار بسهولة</h2>
+            <p class="text-xs sm:text-sm text-blue-100/90 max-w-3xl">
+              تصفّح مكاتب وتجار الجملة، أضف منتجات من أكثر من مكتب في سلة واحدة دون تضارب الطلبات، فاوض التاجر، وتابع السائق وإحداثيات التوصيل مباشرة بالدينار العراقي.
+            </p>
+          </div>
+
+          <!-- Active Market Selector -->
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3.5 border border-white/15 min-w-[260px]">
+            <label for="clientMarketSelect" class="block text-xs font-bold text-blue-100 mb-1.5">
+              اختر الماركت النشط للطلب:
+            </label>
+            <select
+              id="clientMarketSelect"
+              onchange="changeActiveMarket(this.value)"
+              class="w-full rounded-xl bg-slate-900/90 text-white border border-slate-600 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            </select>
+            <p id="activeMarketDetailsLine" class="text-[11px] text-blue-200 mt-1.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Sub-Navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <button
+          id="clientTabStoreBtn"
+          type="button"
+          onclick="switchClientView('store')"
+          class="client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-blue-600 text-white shadow transition">
+          🏬 متجر المكاتب والمنتجات
+        </button>
+        <button
+          id="clientTabOrdersBtn"
+          type="button"
+          onclick="switchClientView('orders')"
+          class="client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2">
+          <span>📦 طلباتي وتتبع السائق والتفاوض</span>
+          <span id="clientOrdersBadge" class="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700 font-extrabold">0</span>
+        </button>
+      </div>
+
+      <!-- CLIENT VIEW A: STOREFRONT (مكاتب الجملة والمنتجات) -->
+      <div id="clientViewStore" class="space-y-6">
+        <!-- Search & Category Filter Bar -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="relative flex-1">
+            <input
+              id="storeSearchInput"
+              type="text"
+              oninput="renderStorefront()"
+              placeholder="ابحث عن مكتب، تاجر، أو مادة (رز، زيت، منظفات، مشروبات...)"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-4 py-2.5 pr-10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span class="absolute right-3 top-2.5 text-slate-400">🔍</span>
+          </div>
+
+          <div id="categoryFilterPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Suppliers & Products Grid -->
+        <div id="suppliersStoreContainer" class="space-y-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- CLIENT VIEW B: ORDERS, NEGOTIATION & DRIVER TRACKING -->
+      <div id="clientViewOrders" class="hidden space-y-4">
+        <div id="clientOrdersList" class="space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PORTAL 2: SUPPLIER / MERCHANT PORTAL (بوابة المورد - التاجر) -->
+    <!-- ============================================================ -->
+    <section id="portalSupplier" class="hidden space-y-6">
+      <!-- Supplier Login Card (shown when not authenticated as a supplier) -->
+      <div id="supplierLoginBox" class="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-extrabold">
+            🏪
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">دخول بوابة المورد (صاحب الجملة / التاجر)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">أدخل الرمز السري الخاص بك الذي يحدده المالك للدخول إلى صفحتك وطلباتك فقط.</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleSupplierLogin(event)" class="space-y-4">
+          <div>
+            <label for="supplierSelectLogin" class="block text-sm font-bold text-slate-700 mb-1">اختر المكتب أو التاجر</label>
+            <select
+              id="supplierSelectLogin"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </select>
+          </div>
+
+          <div>
+            <label for="supplierCodeInput" class="block text-sm font-bold text-slate-700 mb-1">الرمز السري الخاص بالتاجر</label>
+            <input
+              id="supplierCodeInput"
+              type="password"
+              required
+              placeholder="مثال: 101"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow transition">
+            دخول إلى صفحة التاجر 🔐
+          </button>
+        </form>
+
+        <!-- Quick Demo Helper for Testing -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600 space-y-2">
+          <p class="font-bold text-slate-800">رموز تجريبية سريعة (يحددها المالك لكل تاجر):</p>
+          <div id="supplierDemoHints" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Supplier Authenticated Dashboard -->
+      <div id="supplierDashboard" class="hidden space-y-6">
+        <!-- Supplier Top Info Banner -->
+        <div class="bg-gradient-to-l from-amber-900 via-amber-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-200 mb-1.5">
+              <span>🔐 دخول مؤمّن برمز التاجر</span>
+              <span id="supplierCodeBadge" class="px-2 py-0.5 rounded bg-amber-500/30 text-white font-mono"></span>
+            </div>
+            <h2 id="supplierWelcomeTitle" class="text-xl sm:text-2xl font-extrabold"></h2>
+            <p id="supplierWelcomeSubtitle" class="text-xs sm:text-sm text-amber-100/90 mt-0.5"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="supplierIncomingCountBadge" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow">
+              0 طلب وارد
+            </span>
+            <button
+              type="button"
+              onclick="logoutSupplier()"
+              class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition">
+              خروج من حساب التاجر
+            </button>
+          </div>
+        </div>
+
+        <!-- Supplier Sub-Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button
+            id="supTabOrdersBtn"
+            type="button"
+            onclick="switchSupplierView('orders')"
+            class="sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition">
+            📥 الطلبات الواردة والتفاوض
+          </button>
+          <button
+            id="supTabProductsBtn"
+            type="button"
+            onclick="switchSupplierView('products')"
+            class="sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+            📦 بضاعتي وأسعاري (د.ع)
+          </button>
+        </div>
+
+        <!-- Supplier Incoming Sub-Orders -->
+        <div id="supplierOrdersSection" class="space-y-4"></div>
+
+        <!-- Supplier Products Management -->
+        <div id="supplierProductsSection" class="hidden space-y-5">
+          <form onsubmit="handleAddSupplierProduct(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم المادة</label>
+              <input id="newSupProdName" type="text" required placeholder="مثال: كرتون زيت طعام" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
+              <input id="newSupProdCat" type="text" required placeholder="مواد غذائية" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الوحدة</label>
+              <input id="newSupProdUnit" type="text" required placeholder="كرتون / كيس / صندوق" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">السعر (د.ع)</label>
+              <input id="newSupProdPrice" type="number" min="250" step="250" required placeholder="45000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+              + إضافة مادة
+            </button>
+          </form>
+
+          <div id="supplierProductsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PORTAL 3: OWNER PORTAL (بوابة المالك - المفوض الشامل 1919) -->
+    <!-- ============================================================ -->
+    <section id="portalOwner" class="hidden space-y-6">
+      <!-- Owner PIN Lock Screen -->
+      <div id="ownerLockBox" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-2xl font-extrabold shadow">
+            👑
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">بوابة المالك — المفوض الشامل</h2>
+          <p class="text-xs sm:text-sm text-slate-500">هذه البوابة مخصصة للمالك فقط لإدارة كامل التطبيق وصلاحياته.</p>
+        </div>
+
+        <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
+          <div>
+            <label for="ownerPinInput" class="block text-sm font-bold text-slate-700 mb-1">الرمز السري الخاص بالمالك</label>
+            <input
+              id="ownerPinInput"
+              type="password"
+              inputmode="numeric"
+              required
+              placeholder="أدخل رمز المالك (1919)"
+              class="w-full text-center tracking-[0.35em] text-lg font-extrabold rounded-xl border border-slate-300 px-4 py-3 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow transition">
+            دخول لوحة المفوض الشامل
+          </button>
+        </form>
+      </div>
+
+      <!-- Owner Full Control Center -->
+      <div id="ownerDashboard" class="hidden space-y-6">
+        <!-- Owner Top Banner -->
+        <div class="bg-gradient-to-l from-slate-900 via-indigo-950 to-blue-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold mb-1.5">
+              <span>👑 المفوض الشامل للتطبيق</span>
+              <span>•</span>
+              <span>صلاحيات كاملة</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">إدارة منظومة «مندوب» بالكامل</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">إضافة وحذف المكاتب والماركتات والسائقين، ضبط الرموز السرية، متابعة الإحداثيات والطلبات، وتحديث الإعدادات.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="resetDemoData()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+              ♻️ استعادة بيانات تجريبية
+            </button>
+            <button
+              type="button"
+              onclick="logoutOwner()"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm transition">
+              🔒 قفل بوابة المالك
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div id="ownerStatsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- Owner Control Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200">
+          <button type="button" onclick="switchOwnerTab('suppliers')" data-owner-tab="suppliers" class="owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white whitespace-nowrap">
+            🏪 المكاتب والتجار ورموزهم
+          </button>
+          <button type="button" onclick="switchOwnerTab('markets')" data-owner-tab="markets" class="owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">
+            🛒 العملاء (أصحاب الماركتات)
+          </button>
+          <button type="button" onclick="switchOwnerTab('drivers')" data-owner-tab="drivers" class="owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">
+            🚚 السائقون والإحداثيات ومراسلة العميل
+          </button>
+          <button type="button" onclick="switchOwnerTab('orders')" data-owner-tab="orders" class="owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">
+            📋 جميع الطلبات والتفاوضات
+          </button>
+          <button type="button" onclick="switchOwnerTab('settings')" data-owner-tab="settings" class="owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">
+            ⚙️ إعدادات التطبيق وقاعدة البيانات
+          </button>
+        </div>
+
+        <!-- OWNER TAB 1: SUPPLIERS MANAGEMENT -->
+        <div id="ownerTab-suppliers" class="owner-panel space-y-5">
+          <form onsubmit="handleOwnerAddSupplier(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">➕ تسجيل مكتب أو تاجر جملة جديد</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المكتب / التاجر *</label>
+                <input id="ownSupName" type="text" required placeholder="مكتب السلام للجملة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف الرئيسي *</label>
+                <input id="ownSupCat" type="text" required placeholder="مواد غذائية" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الرمز السري للتاجر *</label>
+                <input id="ownSupCode" type="text" required placeholder="مثال: 404" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف / واتساب (اختياري الآن)</label>
+                <input id="ownSupPhone" type="text" placeholder="077... أو اتركه فارغاً لإضافته لاحقاً" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المكتب *</label>
+                <input id="ownSupAddress" type="text" required placeholder="سوق الجملة - المنطقة الصناعية" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">إحداثيات المكتب (Lat, Lng)</label>
+                <input id="ownSupCoords" type="text" value="35.4681, 44.3922" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition">
+                  حفظ المكتب وتوليد وصوله
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="ownerSuppliersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- OWNER TAB 2: MARKETS / CLIENTS MANAGEMENT -->
+        <div id="ownerTab-markets" class="owner-panel hidden space-y-5">
+          <form onsubmit="handleOwnerAddMarket(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">➕ تسجيل ماركت (عميل) جديد وتحديد صلاحية الأجل</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الماركت / المحل *</label>
+                <input id="ownMktShop" type="text" required placeholder="ماركت الأمل" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم صاحب المحل *</label>
+                <input id="ownMktOwner" type="text" required placeholder="حيدر كريم" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف / واتساب (اختياري الآن)</label>
+                <input id="ownMktPhone" type="text" placeholder="078... أو يضاف لاحقاً" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">سقف الأجل المسموح (د.ع)</label>
+                <input id="ownMktCreditLimit" type="number" step="50000" value="1500000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">عنوان الماركت *</label>
+                <input id="ownMktAddress" type="text" required placeholder="حي القادسية - الشارع العام" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">إحداثيات الماركت (Lat, Lng)</label>
+                <input id="ownMktCoords" type="text" value="35.4512, 44.3688" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+              </div>
+              <div class="flex items-center gap-2 pt-5">
+                <input id="ownMktAllowCredit" type="checkbox" checked class="w-4 h-4 rounded text-blue-600" />
+                <label for="ownMktAllowCredit" class="text-xs font-bold text-slate-800">السماح بالشراء بالأجل</label>
+              </div>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+              إضافة الماركت إلى المنصة
+            </button>
+          </form>
+
+          <div id="ownerMarketsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- OWNER TAB 3: DRIVERS, GPS COORDINATES & DISPATCH CONSOLE -->
+        <div id="ownerTab-drivers" class="owner-panel hidden space-y-5">
+          <form onsubmit="handleOwnerAddDriver(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">🚚 إضافة سائق مكلف من قبل المالك</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم السائق *</label>
+                <input id="ownDrvName" type="text" required placeholder="علي حسن" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف / واتساب</label>
+                <input id="ownDrvPhone" type="text" placeholder="077..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المركبة *</label>
+                <input id="ownDrvVehicle" type="text" required placeholder="كيا حمل / بيك آب" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">إحداثيات السائق الحالية</label>
+                <input id="ownDrvCoords" type="text" value="35.4600, 44.3800" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition">
+                  إضافة سائق
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Drivers List -->
+          <div id="ownerDriversList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <!-- Dispatch & Live Coordinates / Driver-Client Messaging Console -->
+          <div id="ownerDispatchConsole" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">📍 تعيين السائقين، إحداثيات التجميع والتسليم، ومسار الطلب</h3>
+                <p class="text-xs text-slate-500">حدّث مواقع الاستلام من المكاتب وموقع الماركت، غيّر حالة مصير الطلب، وتواصل مع العميل مباشرة.</p>
+              </div>
+            </div>
+            <div id="dispatchOrdersContainer" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- OWNER TAB 4: ALL ORDERS & NEGOTIATIONS -->
+        <div id="ownerTab-orders" class="owner-panel hidden space-y-4">
+          <div id="ownerAllOrdersContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- OWNER TAB 5: SETTINGS & SUPABASE CLOUD SCHEMA -->
+        <div id="ownerTab-settings" class="owner-panel hidden space-y-5">
+          <form onsubmit="handleOwnerSaveSettings(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">⚙️ إعدادات التطبيق العامة والواتساب</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم التطبيق</label>
+                <input id="setPlatformName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">العملة المعتمدة</label>
+                <input id="setCurrency" type="text" required value="د.ع" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم واتساب المالك للتواصل</label>
+                <input id="setOwnerWhatsapp" type="text" value="07703919918" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold" />
+              </div>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition">
+              حفظ الإعدادات
+            </button>
+          </form>
+
+          <!-- Supabase SQL Schema Box -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-emerald-400">🗄️ مخطط قاعدة البيانات السحابية (Supabase SQL Schema)</h3>
+                <p class="text-xs text-slate-300">انسخ هذا السكربت وشغّله في محرر SQL في Supabase لإنشاء الجداول ومنع تضارب الطلبات مع نمو آلاف التجار.</p>
+              </div>
+              <button type="button" onclick="copySupabaseSql()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">
+                📋 نسخ سكربت SQL
+              </button>
+            </div>
+            <pre id="supabaseSqlPre" class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-72 custom-scrollbar leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- CART DRAWER / MODAL (السلة الموحدة متعددة المكاتب)          -->
+  <!-- ============================================================ -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🧺</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">سلة الماركت الموحدة</h3>
+            <p class="text-xs text-slate-300">يتم تقسيم طلبك تلقائياً حسب كل مكتب/تاجر لتجنب أي تضارب</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCartModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="cartBodyContainer" class="p-5 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="cartFooterContainer" class="p-5 bg-slate-50 border-t border-slate-200 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- OWNERSHIP & DEVELOPER MODAL (حقوق الملكية والتواصل)         -->
+  <!-- ============================================================ -->
+  <div id="rightsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">📜 حقوق الملكية والتطوير — تطبيق «مندوب»</h3>
+        <button type="button" onclick="closeRightsModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-1.5">
+          <p class="font-extrabold text-blue-950">© 2026 تطبيق «مندوب»</p>
+          <p class="text-xs sm:text-sm text-blue-900">
+            جميع حقوق الملكية الفكرية والتصميم والبرمجة وهيكلة النظام محفوظة بالكامل لـ:
+            <strong class="font-extrabold">عبدالله أحمد عبيد</strong>.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span>رقم الهاتف:</span>
+            <span id="rightsPhoneDisplay" class="font-mono bg-white px-2.5 py-1 rounded-lg border border-blue-200 text-slate-900">07703919918</span>
+            <button type="button" onclick="copyDeveloperPhone()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">
+              نسخ الرقم
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-600">
+          يُمنع منعاً باتاً نسخ الكود البرمجي أو استنساخ فكرة وواجهة ومنظومة «مندوب» أو إعادة نشرها أو استغلالها تجارياً أو غير تجاري دون إذن خطي صريح ومسبق من المالك والمطوّر <strong>عبدالله أحمد عبيد</strong>.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+          <a
+            id="rightsWhatsappLink"
+            href="https://wa.me/9647703919918?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D9%86%D8%AF%D9%88%D8%A8."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5">
+            <span>💬</span>
+            <span>تواصل مع المطور عبر واتساب</span>
+          </a>
+          <button type="button" onclick="closeRightsModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER WITH COPYRIGHT & DEVELOPER CONTACT                    -->
+  <!-- ============================================================ -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="space-y-1 text-center md:text-right">
+        <p class="font-bold text-white">
+          © 2026 تطبيق «مندوب» — جميع حقوق الملكية الفكرية والتصميم والبرمجة وهيكلة النظام محفوظة بالكامل لـ: <span class="text-emerald-400 font-extrabold">عبدالله أحمد عبيد</span>
+        </p>
+        <p class="text-slate-400 text-xs">
+          للتواصل والاستفسار: <span id="footerPhoneText" class="font-mono text-slate-200 font-bold">07703919918</span> • يُمنع النسخ أو إعادة الاستخدام دون إذن خطي مسبق.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="copyDeveloperPhone()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+          📋 نسخ 07703919918
+        </button>
+        <a
+          id="footerWhatsappBtn"
+          href="https://wa.me/9647703919918?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D9%86%D8%AF%D9%88%D8%A8."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5">
+          <span>💬</span>
+          <span>واتساب المطور</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- APPLICATION LOGIC & STATE ENGINE                             -->
+  <!-- ============================================================ -->
+  <script>
+    /**
+     * الثوابت ومفاتيح التخزين
+     */
+    const STORAGE_KEY = 'mandoob_app_v1';
+    const OWNER_PIN = '1919';
+
+    /**
+     * ترتيب مراحل مسار الطلب ومصير البضاعة
+     */
+    const ORDER_STAGES = [
+      { key: 'preparing', label: 'قيد التجهيز', badge: 'bg-amber-100 text-amber-800 border-amber-300' },
+      { key: 'awaiting_driver', label: 'بانتظار السائق', badge: 'bg-purple-100 text-purple-800 border-purple-300' },
+      { key: 'picked_up', label: 'تم الاستلام من المكتب', badge: 'bg-cyan-100 text-cyan-800 border-cyan-300' },
+      { key: 'on_the_way', label: 'في الطريق', badge: 'bg-blue-100 text-blue-800 border-blue-300' },
+      { key: 'delivered', label: 'تم التسليم', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+    ];
+
+    /**
+     * البيانات الافتراضية الواقعية لبيئة الجملة والماركتات في العراق
+     */
+    function createInitialState() {
+      return {
+        settings: {
+          platformName: 'مندوب',
+          currency: 'د.ع',
+          ownerWhatsapp: '07703919918',
+          ownerName: 'عبدالله أحمد عبيد'
+        },
+        activeMarketId: 'mkt_1',
+        activeSupplierId: null,
+        ownerUnlocked: false,
+        activeOwnerTab: 'suppliers',
+        activeClientView: 'store',
+        activeSupplierView: 'orders',
+        selectedCategory: 'الكل',
+
+        // مكاتب وتجار الجملة (لكل تاجر رمز سري يحدده المالك)
+        suppliers: [
+          {
+            id: 'sup_1',
+            name: 'مكتب النور للمواد الغذائية',
+            category: 'مواد غذائية',
+            accessCode: '101',
+            phone: '07701112233',
+            whatsapp: '07701112233',
+            address: 'سوق الجملة المركزي - شارع المخازن',
+            coords: '35.4685, 44.3926',
+            active: true
+          },
+          {
+            id: 'sup_2',
+            name: 'شركة الفرات للمنظفات والمشروبات',
+            category: 'منظفات ومشروبات',
+            accessCode: '202',
+            phone: '',
+            whatsapp: '',
+            address: 'المنطقة الصناعية - مخزن رقم 14',
+            coords: '35.4742, 44.4010',
+            active: true
+          },
+          {
+            id: 'sup_3',
+            name: 'تاجر الرافدين للألبان والحلويات',
+            category: 'ألبان وحلويات',
+            accessCode: '303',
+            phone: '07805556677',
+            whatsapp: '07805556677',
+            address: 'سوق التجار - مقابل ساحة العروبة',
+            coords: '35.4620, 44.3850',
+            active: true
+          }
+        ],
+
+        // بضاعة وأسعار كل تاجر بالدينار العراقي
+        products: [
+          { id: 'prd_1', supplierId: 'sup_1', name: 'كيس رز عنبر فاخر (25 كغم)', category: 'مواد غذائية', unit: 'كيس', priceIqd: 58000, available: true },
+          { id: 'prd_2', supplierId: 'sup_1', name: 'كرتون زيت طعام نباتي (12 عبوة)', category: 'مواد غذائية', unit: 'كرتون', priceIqd: 42000, available: true },
+          { id: 'prd_3', supplierId: 'sup_1', name: 'كيس سكر أبيض (50 كغم)', category: 'مواد غذائية', unit: 'كيس', priceIqd: 64000, available: true },
+          { id: 'prd_4', supplierId: 'sup_2', name: 'كرتون مسحوق غسيل (24 كيس)', category: 'منظفات ومشروبات', unit: 'كرتون', priceIqd: 36000, available: true },
+          { id: 'prd_5', supplierId: 'sup_2', name: 'شدة مياه معدنية / مشروبات (24 قنينة)', category: 'منظفات ومشروبات', unit: 'شدة', priceIqd: 9500, available: true },
+          { id: 'prd_6', supplierId: 'sup_2', name: 'جالون سائل جلي (10 لتر)', category: 'منظفات ومشروبات', unit: 'جالون', priceIqd: 14000, available: true },
+          { id: 'prd_7', supplierId: 'sup_3', name: 'صندوق ألبان وأجبان متنوعة', category: 'ألبان وحلويات', unit: 'صندوق', priceIqd: 31000, available: true },
+          { id: 'prd_8', supplierId: 'sup_3', name: 'كرتون بسكويت وويفر مدرسي', category: 'ألبان وحلويات', unit: 'كرتون', priceIqd: 27500, available: true }
+        ],
+
+        // العملاء (أصحاب الماركتات)
+        markets: [
+          {
+            id: 'mkt_1',
+            shopName: 'ماركت الرحمة',
+            ownerName: 'أحمد محمود',
+            phone: '07712223344',
+            whatsapp: '07712223344',
+            address: 'حي الخضراء - قرب جامع الرحمة',
+            coords: '35.4518, 44.3694',
+            allowCredit: true,
+            creditLimitIqd: 2000000
+          },
+          {
+            id: 'mkt_2',
+            shopName: 'ماركت المدينة',
+            ownerName: 'مصطفى جاسم',
+            phone: '',
+            whatsapp: '',
+            address: 'حي الواسطي - الفرع الرئيسي',
+            coords: '35.4470, 44.3765',
+            allowCredit: false,
+            creditLimitIqd: 500000
+          }
+        ],
+
+        // السائقون المكلفون من المالك
+        drivers: [
+          {
+            id: 'drv_1',
+            name: 'كرار عادل',
+            phone: '07729998811',
+            whatsapp: '07729998811',
+            vehicle: 'كيا حمل 2022',
+            currentCoords: '35.4650, 44.3890',
+            status: 'متاح'
+          },
+          {
+            id: 'drv_2',
+            name: 'سيف الدين محمد',
+            phone: '07814443322',
+            whatsapp: '07814443322',
+            vehicle: 'بيك آب دبل قمارة',
+            currentCoords: '35.4580, 44.3790',
+            status: 'في مهمة توصيل'
+          }
+        ],
+
+        // سلة التسوق الحالية للعميل: [{ productId, supplierId, qty }]
+        cart: [],
+
+        // الطلبات الرئيسية (مع أوامر فرعية لكل مكتب لتجنب تضارب الطلبات)
+        orders: [
+          {
+            id: 'ORD-1001',
+            marketId: 'mkt_1',
+            paymentType: 'credit', // 'cash' | 'credit'
+            stage: 'on_the_way',
+            driverId: 'drv_1',
+            notes: 'يرجى التأكد من تاريخ الإنتاج وتغليف المواد الجافة جيداً.',
+            createdAt: 'اليوم • 10:15 ص',
+            subOrders: [
+              {
+                subOrderId: 'SUB-1001-S1',
+                supplierId: 'sup_1',
+                pickupCoords: '35.4685, 44.3926',
+                dropCoords: '35.4518, 44.3694',
+                items: [
+                  { productId: 'prd_1', name: 'كيس رز عنبر فاخر (25 كغم)', unit: 'كيس', qty: 3, unitPriceIqd: 58000 }
+                ],
+                subtotalIqd: 174000,
+                supplierStatus: 'جاهز للسائق'
+              },
+              {
+                subOrderId: 'SUB-1001-S2',
+                supplierId: 'sup_2',
+                pickupCoords: '35.4742, 44.4010',
+                dropCoords: '35.4518, 44.3694',
+                items: [
+                  { productId: 'prd_5', name: 'شدة مياه معدنية / مشروبات (24 قنينة)', unit: 'شدة', qty: 6, unitPriceIqd: 9500 }
+                ],
+                subtotalIqd: 57000,
+                supplierStatus: 'جاهز للسائق'
+              }
+            ]
+          }
+        ],
+
+        // سجل التفاوض بين العميل والتاجر
+        negotiations: [
+          {
+            id: 'NEG-1',
+            orderId: 'ORD-1001',
+            subOrderId: 'SUB-1001-S1',
+            supplierId: 'sup_1',
+            marketId: 'mkt_1',
+            senderRole: 'client',
+            message: 'أستاذ، لو أخذت 5 أكياس رز عنبر هل يمكن احتساب الكيس بـ 56,000 د.ع وبالأجل لمدة أسبوعين؟',
+            proposedPriceIqd: 56000,
+            createdAt: '10:18 ص'
+          },
+          {
+            id: 'NEG-2',
+            orderId: 'ORD-1001',
+            subOrderId: 'SUB-1001-S1',
+            supplierId: 'sup_1',
+            marketId: 'mkt_1',
+            senderRole: 'supplier',
+            message: 'أهلاً بك صاحب ماركت الرحمة، تم اعتماد 56,500 د.ع للكيس والأجل أسبوعين حسب اعتماد المالك.',
+            proposedPriceIqd: 56500,
+            createdAt: '10:22 ص'
+          }
+        ],
+
+        // رسائل المراسلة بين السائق المكلف والعميل
+        messages: [
+          {
+            id: 'MSG-1',
+            orderId: 'ORD-1001',
+            marketId: 'mkt_1',
+            driverId: 'drv_1',
+            senderRole: 'driver',
+            text: 'السلام عليكم، استلمت الطلبيات من المكاتب ومتجه الآن نحو ماركت الرحمة قرب جامع الرحمة.',
+            coords: '35.4595, 44.3770',
+            createdAt: '10:35 ص'
+          },
+          {
+            id: 'MSG-2',
+            orderId: 'ORD-1001',
+            marketId: 'mkt_1',
+            driverId: 'drv_1',
+            senderRole: 'client',
+            text: 'وعليكم السلام كابتن، الباب الجانبي للماركت مفتوح لتفريغ البضاعة مباشرة.',
+            coords: '35.4518, 44.3694',
+            createdAt: '10:37 ص'
+          }
+        ]
+      };
+    }
+
+    let appState = loadAppState();
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return { ...createInitialState(), ...parsed };
+      } catch (err) {
+        console.error('Error loading app state:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving app state:', err);
+        showToast('تعذر حفظ التعديلات في التخزين المحلي', 'error');
+      }
+    }
+
+    function resetDemoData() {
+      appState = createInitialState();
+      saveAppState();
+      renderAll();
+      showToast('تمت استعادة البيانات التجريبية بنجاح', 'success');
+    }
+
+    /**
+     * أدوات مساعدة للتنسيق والواتساب والخرائط
+     */
+    function formatIqd(amount) {
+      const num = Number(amount || 0);
+      return `${num.toLocaleString('en-US')} ${appState.settings.currency || 'د.ع'}`;
+    }
+
+    function normalizeIraqWhatsapp(rawPhone) {
+      if (!rawPhone) return '';
+      let digits = String(rawPhone).replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('07') && digits.length === 11) {
+        digits = '964' + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function buildWhatsappUrl(rawPhone, messageText) {
+      const clean = normalizeIraqWhatsapp(rawPhone);
+      if (!clean) return null;
+      return `https://wa.me/${clean}?text=${encodeURIComponent(messageText)}`;
+    }
+
+    function triggerWhatsappContact(rawPhone, partyLabel, defaultMessage) {
+      const url = buildWhatsappUrl(rawPhone, defaultMessage);
+      if (!url) {
+        showToast(`لم يتم إضافة رقم واتساب لـ (${partyLabel}) بعد — يمكن إضافته من بوابة المالك أو لاحقاً`, 'warn');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function buildGoogleMapsUrl(coordsStr) {
+      const cleaned = String(coordsStr || '').trim();
+      if (!cleaned) return 'https://www.google.com/maps';
+      return `https://www.google.com/maps?q=${encodeURIComponent(cleaned)}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colorMap = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warn: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold pointer-events-auto transition-all ${colorMap[type] || colorMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function copyDeveloperPhone() {
+      const phone = appState.settings.ownerWhatsapp || '07703919918';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(phone).catch(() => fallbackCopy(phone));
+        } else {
+          fallbackCopy(phone);
+        }
+        showToast(`تم نسخ رقم الهاتف: ${phone}`, 'success');
+      } catch (e) {
+        fallbackCopy(phone);
+        showToast(`تم نسخ رقم الهاتف: ${phone}`, 'success');
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    /**
+     * التنقل بين البوابات الثلاث
+     */
+    function switchPortal(portalName) {
+      document.getElementById('portalClient').classList.toggle('hidden', portalName !== 'client');
+      document.getElementById('portalSupplier').classList.toggle('hidden', portalName !== 'supplier');
+      document.getElementById('portalOwner').classList.toggle('hidden', portalName !== 'owner');
+
+      const map = {
+        client: 'navClientBtn',
+        supplier: 'navSupplierBtn',
+        owner: 'navOwnerBtn'
+      };
+
+      document.querySelectorAll('.portal-tab').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'bg-amber-500', 'text-white', 'text-slate-950', 'shadow');
+        btn.classList.add('text-slate-300');
+      });
+
+      const activeBtn = document.getElementById(map[portalName]);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300');
+        if (portalName === 'supplier') {
+          activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'shadow');
+        } else {
+          activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+        }
+      }
+
+      renderAll();
+    }
+
+    /**
+     * ============================================================
+     * بوابة العميل (صاحب الماركت)
+     * ============================================================
+     */
+    function switchClientView(view) {
+      appState.activeClientView = view;
+      saveAppState();
+      document.getElementById('clientViewStore').classList.toggle('hidden', view !== 'store');
+      document.getElementById('clientViewOrders').classList.toggle('hidden', view !== 'orders');
+
+      const storeBtn = document.getElementById('clientTabStoreBtn');
+      const ordersBtn = document.getElementById('clientTabOrdersBtn');
+
+      if (view === 'store') {
+        storeBtn.className = 'client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-blue-600 text-white shadow transition';
+        ordersBtn.className = 'client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-2';
+      } else {
+        ordersBtn.className = 'client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-blue-600 text-white shadow transition flex items-center gap-2';
+        storeBtn.className = 'client-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition';
+      }
+      renderClientPortal();
+    }
+
+    function changeActiveMarket(marketId) {
+      appState.activeMarketId = marketId;
+      saveAppState();
+      renderClientPortal();
+      const market = appState.markets.find(m => m.id === marketId);
+      if (market) showToast(`تم التبديل إلى: ${market.shopName}`, 'info');
+    }
+
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      renderStorefront();
+    }
+
+    function addToCart(productId) {
+      const product = appState.products.find(p => p.id === productId);
+      if (!product || !product.available) {
+        showToast('هذه المادة غير متوفرة حالياً', 'warn');
+        return;
+      }
+      const supplier = appState.suppliers.find(s => s.id === product.supplierId);
+      if (!supplier || !supplier.active) {
+        showToast('هذا المكتب متوقف مؤقتاً', 'warn');
+        return;
+      }
+
+      const existing = appState.cart.find(item => item.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        appState.cart.push({
+          productId: product.id,
+          supplierId: product.supplierId,
+          qty: 1
+        });
+      }
+      saveAppState();
+      updateCartBadge();
+      showToast(`تمت إضافة (${product.name}) من ${supplier.name} إلى السلة`, 'success');
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = appState.cart.findIndex(i => i.productId === productId);
+      if (idx === -1) return;
+      appState.cart[idx].qty += delta;
+      if (appState.cart[idx].qty <= 0) {
+        appState.cart.splice(idx, 1);
+      }
+      saveAppState();
+      updateCartBadge();
+      renderCartModal();
+    }
+
+    function updateCartBadge() {
+      const totalQty = appState.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCountBadge').textContent = totalQty;
+    }
+
+    function openCartModal() {
+      renderCartModal();
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function renderCartModal() {
+      const body = document.getElementById('cartBodyContainer');
+      const footer = document.getElementById('cartFooterContainer');
+      const market = appState.markets.find(m => m.id === appState.activeMarketId) || appState.markets[0];
+
+      if (!appState.cart.length) {
+        body.innerHTML = `
+          <div class="text-center py-10 space-y-2">
+            <div class="text-4xl">🧺</div>
+            <p class="font-extrabold text-slate-800">السلة فارغة حالياً</p>
+            <p class="text-xs text-slate-500">أضف منتجات من مكتب واحد أو عدة مكاتب جملة لتجهيز طلبك.</p>
+          </div>`;
+        footer.innerHTML = '';
+        return;
+      }
+
+      // تجميع السلة حسب المورد/المكتب لمنع تضارب الطلبات
+      const groupedBySupplier = {};
+      appState.cart.forEach(item => {
+        if (!groupedBySupplier[item.supplierId]) groupedBySupplier[item.supplierId] = [];
+        groupedBySupplier[item.supplierId].push(item);
+      });
+
+      let grandTotal = 0;
+      let html = '';
+
+      Object.keys(groupedBySupplier).forEach(supId => {
+        const supplier = appState.suppliers.find(s => s.id === supId);
+        const items = groupedBySupplier[supId];
+        let subTotal = 0;
+
+        const rowsHtml = items.map(item => {
+          const prod = appState.products.find(p => p.id === item.productId);
+          if (!prod) return '';
+          const lineTotal = prod.priceIqd * item.qty;
+          subTotal += lineTotal;
+          return `
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-none">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${prod.name}</p>
+                <p class="text-xs text-slate-500">${formatIqd(prod.priceIqd)} / ${prod.unit}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="updateCartQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 font-extrabold text-sm">-</button>
+                <span class="w-6 text-center text-sm font-extrabold">${item.qty}</span>
+                <button type="button" onclick="updateCartQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm">+</button>
+                <span class="w-24 text-left text-xs sm:text-sm font-extrabold text-slate-800">${formatIqd(lineTotal)}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        grandTotal += subTotal;
+        html += `
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-2xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div>
+                <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">طلب فرعي مستقل</span>
+                <h4 class="text-sm font-extrabold text-slate-900 mt-1">${supplier ? supplier.name : 'مكتب جملة'}</h4>
+              </div>
+              <span class="text-sm font-extrabold text-emerald-700">${formatIqd(subTotal)}</span>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>`;
+      });
+
+      body.innerHTML = html;
+
+      const creditAllowed = market ? market.allowCredit : false;
+      footer.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">طريقة الدفع للماركت (${market ? market.shopName : ''})</label>
+            <select id="cartPaymentSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold">
+              <option value="cash">💵 نقدي عند التسليم</option>
+              <option value="credit" ${creditAllowed ? '' : 'disabled'}>
+                🗓️ شراء بالأجل ${creditAllowed ? '(متاح للماركت)' : '(غير مفعّل لهذا الماركت)'}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات التوصيل أو التفاوض</label>
+            <input id="cartNotesInput" type="text" placeholder="مثال: التواصل قبل الوصول بـ 10 دقائق" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <span class="text-xs text-slate-500 block">الإجمالي الكلي للطلب</span>
+            <span class="text-lg sm:text-xl font-extrabold text-slate-950">${formatIqd(grandTotal)}</span>
+          </div>
+          <button type="button" onclick="submitMultiSupplierOrder()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">
+            تأكيد وإرسال الطلب 🚀
+          </button>
+        </div>`;
+    }
+
+    function submitMultiSupplierOrder() {
+      if (!appState.cart.length) return;
+      const market = appState.markets.find(m => m.id === appState.activeMarketId) || appState.markets[0];
+      const paymentType = document.getElementById('cartPaymentSelect')?.value || 'cash';
+      const notes = document.getElementById('cartNotesInput')?.value?.trim() || '';
+
+      if (paymentType === 'credit' && market && !market.allowCredit) {
+        showToast('خيار الأجل غير مفعّل لهذا الماركت من قبل المالك', 'error');
+        return;
+      }
+
+      const grouped = {};
+      appState.cart.forEach(item => {
+        if (!grouped[item.supplierId]) grouped[item.supplierId] = [];
+        grouped[item.supplierId].push(item);
+      });
+
+      const orderNumber = Math.floor(1002 + Math.random() * 8997);
+      const orderId = `ORD-${orderNumber}`;
+      const defaultDriver = appState.drivers.find(d => d.status === 'متاح') || appState.drivers[0] || null;
+
+      const subOrders = Object.keys(grouped).map((supId, idx) => {
+        const sup = appState.suppliers.find(s => s.id === supId);
+        const items = grouped[supId].map(cItem => {
+          const prod = appState.products.find(p => p.id === cItem.productId);
+          return {
+            productId: prod.id,
+            name: prod.name,
+            unit: prod.unit,
+            qty: cItem.qty,
+            unitPriceIqd: prod.priceIqd
+          };
+        });
+        const subtotalIqd = items.reduce((acc, it) => acc + (it.qty * it.unitPriceIqd), 0);
+        return {
+          subOrderId: `SUB-${orderNumber}-S${idx + 1}`,
+          supplierId: supId,
+          pickupCoords: sup ? sup.coords : '35.4681, 44.3922',
+          dropCoords: market ? market.coords : '35.4518, 44.3694',
+          items,
+          subtotalIqd,
+          supplierStatus: 'قيد التجهيز'
+        };
+      });
+
+      const newOrder = {
+        id: orderId,
+        marketId: market ? market.id : 'mkt_1',
+        paymentType,
+        stage: 'preparing',
+        driverId: defaultDriver ? defaultDriver.id : null,
+        notes,
+        createdAt: 'الآن',
+        subOrders
+      };
+
+      appState.orders.unshift(newOrder);
+      appState.cart = [];
+      saveAppState();
+      updateCartBadge();
+      closeCartModal();
+      switchClientView('orders');
+      showToast(`تم إرسال الطلب ${orderId} وتوزيعه على ${subOrders.length} مكتب/تاجر بنجاح!`, 'success');
+    }
+
+    function sendNegotiationMessage(orderId, subOrderId, supplierId, senderRole, inputId, priceInputId) {
+      const msgEl = document.getElementById(inputId);
+      const priceEl = document.getElementById(priceInputId);
+      const text = msgEl ? msgEl.value.trim() : '';
+      const proposedPrice = priceEl && priceEl.value ? Number(priceEl.value) : null;
+
+      if (!text && !proposedPrice) {
+        showToast('اكتب رسالة التفاوض أو السعر المقترح أولاً', 'warn');
+        return;
+      }
+
+      const order = appState.orders.find(o => o.id === orderId);
+      appState.negotiations.push({
+        id: `NEG-${Date.now()}`,
+        orderId,
+        subOrderId,
+        supplierId,
+        marketId: order ? order.marketId : appState.activeMarketId,
+        senderRole,
+        message: text || `عرض سعر مقترح: ${formatIqd(proposedPrice)}`,
+        proposedPriceIqd: proposedPrice,
+        createdAt: 'الآن'
+      });
+
+      if (msgEl) msgEl.value = '';
+      if (priceEl) priceEl.value = '';
+      saveAppState();
+      renderAll();
+      showToast('تم إرسال عرض التفاوض بنجاح', 'success');
+    }
+
+    function sendDriverClientMessage(orderId, senderRole, inputId) {
+      const input = document.getElementById(inputId);
+      const text = input ? input.value.trim() : '';
+      if (!text) {
+        showToast('اكتب نص الرسالة أولاً', 'warn');
+        return;
+      }
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const driver = appState.drivers.find(d => d.id === order.driverId);
+      appState.messages.push({
+        id: `MSG-${Date.now()}`,
+        orderId: order.id,
+        marketId: order.marketId,
+        driverId: order.driverId,
+        senderRole,
+        text,
+        coords: driver ? driver.currentCoords : '',
+        createdAt: 'الآن'
+      });
+
+      input.value = '';
+      saveAppState();
+      renderAll();
+      showToast('تم إرسال الرسالة بين السائق والعميل', 'success');
+    }
+
+    function renderClientPortal() {
+      const marketSelect = document.getElementById('clientMarketSelect');
+      marketSelect.innerHTML = appState.markets.map(m =>
+        `<option value="${m.id}" ${m.id === appState.activeMarketId ? 'selected' : ''}>${m.shopName} — (${m.ownerName})</option>`
+      ).join('');
+
+      const activeMarket = appState.markets.find(m => m.id === appState.activeMarketId) || appState.markets[0];
+      if (activeMarket) {
+        document.getElementById('activeMarketCreditBadge').textContent = activeMarket.allowCredit
+          ? `الدفع الآجل متاح (السقف: ${formatIqd(activeMarket.creditLimitIqd)})`
+          : 'الدفع نقدي فقط';
+        document.getElementById('activeMarketDetailsLine').textContent =
+          `العنوان: ${activeMarket.address} • الإحداثيات: ${activeMarket.coords}`;
+      }
+
+      const myOrders = appState.orders.filter(o => o.marketId === (activeMarket ? activeMarket.id : 'mkt_1'));
+      document.getElementById('clientOrdersBadge').textContent = myOrders.length;
+
+      if (appState.activeClientView === 'store') {
+        renderStorefront();
+      } else {
+        renderClientOrders(myOrders, activeMarket);
+      }
+    }
+
+    function renderStorefront() {
+      const query = (document.getElementById('storeSearchInput')?.value || '').trim().toLowerCase();
+      const categories = ['الكل', ...new Set(appState.products.map(p => p.category))];
+
+      const pillsContainer = document.getElementById('categoryFilterPills');
+      pillsContainer.innerHTML = categories.map(cat => {
+        const active = appState.selectedCategory === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+              active ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }">
+            ${cat}
+          </button>`;
+      }).join('');
+
+      const container = document.getElementById('suppliersStoreContainer');
+      const activeSuppliers = appState.suppliers.filter(s => s.active);
+
+      const cardsHtml = activeSuppliers.map(sup => {
+        const supProducts = appState.products.filter(p => {
+          if (p.supplierId !== sup.id || !p.available) return false;
+          const catMatch = appState.selectedCategory === 'الكل' || p.category === appState.selectedCategory;
+          const qMatch = !query ||
+            sup.name.toLowerCase().includes(query) ||
+            sup.category.toLowerCase().includes(query) ||
+            p.name.toLowerCase().includes(query);
+          return catMatch && qMatch;
+        });
+
+        if (query && !supProducts.length && !sup.name.toLowerCase().includes(query)) return '';
+
+        const prodCards = supProducts.length
+          ? supProducts.map(prod => `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 flex flex-col justify-between gap-3 transition">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-500">${prod.category} • ${prod.unit}</span>
+                  <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${prod.name}</h4>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                  <span class="text-sm font-extrabold text-emerald-700">${formatIqd(prod.priceIqd)}</span>
+                  <button
+                    type="button"
+                    onclick="addToCart('${prod.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">
+                    + أضف للسلة
+                  </button>
+                </div>
+              </div>`).join('')
+          : `<p class="text-xs text-slate-400 col-span-full py-2">لا توجد منتجات مطابقة للتصفية الحالية في هذا المكتب.</p>`;
+
+        const waMsg = `مرحباً مكتب (${sup.name})، أنا صاحب ماركت أود الاستفسار عن بضاعتكم عبر تطبيق مندوب.`;
+
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-extrabold text-slate-900">${sup.name}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${sup.category}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">📍 ${sup.address} • إحداثيات: <span class="font-mono">${sup.coords}</span></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  href="${buildGoogleMapsUrl(sup.coords)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                  🗺️ الموقع
+                </a>
+                <button
+                  type="button"
+                  onclick="triggerWhatsappContact('${sup.whatsapp || sup.phone}', '${sup.name}', '${waMsg.replace(/'/g, "\\'")}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition flex items-center gap-1">
+                  <span>💬</span>
+                  <span>واتساب المكتب</span>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${prodCards}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.innerHTML = cardsHtml || `
+        <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200">
+          لا توجد مكاتب أو منتجات مطابقة لبحثك حالياً.
+        </div>`;
+    }
+
+    function renderClientOrders(orders, activeMarket) {
+      const container = document.getElementById('clientOrdersList');
+      if (!orders.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center space-y-2 border border-slate-200">
+            <p class="text-base font-extrabold text-slate-800">لا توجد طلبات مسجلة لهذا الماركت بعد</p>
+            <p class="text-xs text-slate-500">انتقل إلى متجر المكاتب وأضف بضاعة إلى السلة لإرسال أول طلب.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(order => {
+        const driver = appState.drivers.find(d => d.id === order.driverId);
+        const totalOrderIqd = order.subOrders.reduce((s, sub) => s + sub.subtotalIqd, 0);
+        const stageObj = ORDER_STAGES.find(st => st.key === order.stage) || ORDER_STAGES[0];
+        const orderMsgs = appState.messages.filter(m => m.orderId === order.id);
+
+        const timelineHtml = ORDER_STAGES.map((st, index) => {
+          const currentIdx = ORDER_STAGES.findIndex(x => x.key === order.stage);
+          const done = index <= currentIdx;
+          return `
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
+              done ? st.badge : 'bg-slate-50 text-slate-400 border-slate-200'
+            }">
+              <span>${done ? '✓' : '○'}</span>
+              <span>${st.label}</span>
+            </div>`;
+        }).join('');
+
+        const subOrdersHtml = order.subOrders.map(sub => {
+          const sup = appState.suppliers.find(s => s.id === sub.supplierId);
+          const negs = appState.negotiations.filter(n => n.subOrderId === sub.subOrderId);
+          const negInputId = `negMsg_cli_${sub.subOrderId}`;
+          const negPriceId = `negPrice_cli_${sub.subOrderId}`;
+
+          const waText = `مرحباً ${sup ? sup.name : 'تاجر الجملة'}، بخصوص الطلب ${order.id} (الفرعي ${sub.subOrderId}) من ${activeMarket ? activeMarket.shopName : 'الماركت'}.`;
+
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-mono font-bold text-slate-500">${sub.subOrderId}</span>
+                  <h5 class="text-sm font-extrabold text-slate-900">${sup ? sup.name : 'مكتب جملة'}</h5>
+                  <p class="text-[11px] text-slate-500">حالة التجهيز لدى التاجر: <strong>${sub.supplierStatus}</strong></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-blue-800">${formatIqd(sub.subtotalIqd)}</span>
+                  <button
+                    type="button"
+                    onclick="triggerWhatsappContact('${sup ? (sup.whatsapp || sup.phone) : ''}', '${sup ? sup.name : 'التاجر'}', '${waText.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold">
+                    💬 واتساب التاجر
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-700 space-y-1 bg-white rounded-xl p-2.5 border border-slate-200/70">
+                ${sub.items.map(it => `<div class="flex justify-between"><span>${it.name} × ${it.qty}</span><span class="font-bold">${formatIqd(it.qty * it.unitPriceIqd)}</span></div>`).join('')}
+              </div>
+
+              <!-- خانة التفاوض مع التاجر -->
+              <div class="bg-white rounded-xl p-3 border border-amber-200/80 space-y-2">
+                <p class="text-xs font-extrabold text-amber-900">🤝 خانة التفاوض مع التاجر (السعر / الكمية / الأجل)</p>
+                <div class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
+                  ${negs.length ? negs.map(n => `
+                    <div class="text-xs p-2 rounded-lg ${n.senderRole === 'client' ? 'bg-blue-50 text-blue-950' : 'bg-amber-50 text-amber-950'}">
+                      <span class="font-bold">${n.senderRole === 'client' ? 'أنت (الماركت)' : 'التاجر'}:</span> ${n.message}
+                      ${n.proposedPriceIqd ? `<span class="block font-mono text-[11px] font-bold mt-0.5">السعر المقترح: ${formatIqd(n.proposedPriceIqd)}</span>` : ''}
+                    </div>
+                  `).join('') : '<p class="text-[11px] text-slate-400">لا توجد عروض تفاوض بعد، يمكنك إرسال مقترحك الآن.</p>'}
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                  <input id="${negInputId}" type="text" placeholder="اكتب عرضك أو سؤالك للتاجر..." class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  <input id="${negPriceId}" type="number" step="250" placeholder="سعر مقترح (د.ع)" class="w-full sm:w-36 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+                  <button
+                    type="button"
+                    onclick="sendNegotiationMessage('${order.id}', '${sub.subOrderId}', '${sub.supplierId}', 'client', '${negInputId}', '${negPriceId}')"
+                    class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shrink-0">
+                    إرسال تفاوض
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        const msgInputId = `drvChat_cli_${order.id}`;
+        const driverWaText = `مرحباً كابتن ${driver ? driver.name : ''}، أستفسر عن توصيل الطلب ${order.id} إلى ${activeMarket ? activeMarket.shopName : 'الماركت'}.`;
+
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-950">طلب رقم: <span class="font-mono">${order.id}</span></span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${stageObj.badge}">${stageObj.label}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${order.paymentType === 'credit' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">
+                    ${order.paymentType === 'credit' ? '🗓️ آجل' : '💵 نقدي'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">الوقت: ${order.createdAt} • الإجمالي: <strong class="text-slate-900">${formatIqd(totalOrderIqd)}</strong></p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${driver ? `
+                  <span class="text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-xl text-slate-700">
+                    🚚 السائق: ${driver.name} (${driver.vehicle})
+                  </span>
+                  <a href="${buildGoogleMapsUrl(driver.currentCoords)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">
+                    📍 موقع السائق
+                  </a>
+                  <button
+                    type="button"
+                    onclick="triggerWhatsappContact('${driver.whatsapp || driver.phone}', 'السائق ${driver.name}', '${driverWaText.replace(/'/g, "\\'")}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold">
+                    💬 واتساب السائق
+                  </button>
+                ` : '<span class="text-xs text-amber-700 font-bold bg-amber-50 px-3 py-1.5 rounded-xl">بانتظار تعيين سائق من المالك</span>'}
+              </div>
+            </div>
+
+            <!-- مسار مصير الطلب -->
+            <div class="flex flex-wrap gap-2">${timelineHtml}</div>
+
+            ${order.notes ? `<p class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600">📝 ملاحظات: ${order.notes}</p>` : ''}
+
+            <!-- الأوامر الفرعية لكل مكتب -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${subOrdersHtml}</div>
+
+            <!-- مراسلة السائق والعميل -->
+            <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h5 class="text-xs sm:text-sm font-extrabold text-blue-950">💬 مراسلة السائق المكلف والعميل (متابعة وصول البضاعة)</h5>
+                ${driver ? `<span class="text-[11px] font-mono text-blue-700">إحداثيات السائق: ${driver.currentCoords}</span>` : ''}
+              </div>
+              <div class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
+                ${orderMsgs.length ? orderMsgs.map(m => `
+                  <div class="text-xs p-2.5 rounded-xl ${m.senderRole === 'client' ? 'bg-blue-600 text-white mr-6' : 'bg-white text-slate-800 border border-slate-200 ml-6'}">
+                    <div class="flex justify-between text-[10px] opacity-80 mb-0.5">
+                      <span>${m.senderRole === 'client' ? 'أنت (صاحب الماركت)' : `السائق (${driver ? driver.name : ''})`}</span>
+                      <span>${m.createdAt}</span>
+                    </div>
+                    <p class="font-semibold">${m.text}</p>
+                  </div>
+                `).join('') : '<p class="text-xs text-slate-500">راسل السائق لمعرفة أين وصلت البضاعة أو لتنسيق الاستلام.</p>'}
+              </div>
+              <div class="flex gap-2">
+                <input id="${msgInputId}" type="text" placeholder="اكتب رسالة للسائق حول مكان البضاعة أو التسليم..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                <button
+                  type="button"
+                  onclick="sendDriverClientMessage('${order.id}', 'client', '${msgInputId}')"
+                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0">
+                  إرسال للسائق
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /**
+     * ============================================================
+     * بوابة المورد (صاحب الجملة / التاجر برمز خاص)
+     * ============================================================
+     */
+    function handleSupplierLogin(e) {
+      e.preventDefault();
+      const supId = document.getElementById('supplierSelectLogin').value;
+      const code = document.getElementById('supplierCodeInput').value.trim();
+      const supplier = appState.suppliers.find(s => s.id === supId);
+
+      if (!supplier) {
+        showToast('المكتب غير موجود', 'error');
+        return;
+      }
+      if (supplier.accessCode !== code) {
+        showToast('الرمز السري الخاص بالتاجر غير صحيح!', 'error');
+        return;
+      }
+
+      appState.activeSupplierId = supplier.id;
+      saveAppState();
+      document.getElementById('supplierCodeInput').value = '';
+      renderSupplierPortal();
+      showToast(`مرحباً بك في بوابة ${supplier.name}`, 'success');
+    }
+
+    function quickFillSupplierDemo(supId, code) {
+      document.getElementById('supplierSelectLogin').value = supId;
+      document.getElementById('supplierCodeInput').value = code;
+    }
+
+    function logoutSupplier() {
+      appState.activeSupplierId = null;
+      saveAppState();
+      renderSupplierPortal();
+      showToast('تم تسجيل الخروج من بوابة التاجر', 'info');
+    }
+
+    function switchSupplierView(view) {
+      appState.activeSupplierView = view;
+      document.getElementById('supplierOrdersSection').classList.toggle('hidden', view !== 'orders');
+      document.getElementById('supplierProductsSection').classList.toggle('hidden', view !== 'products');
+
+      const oBtn = document.getElementById('supTabOrdersBtn');
+      const pBtn = document.getElementById('supTabProductsBtn');
+
+      if (view === 'orders') {
+        oBtn.className = 'sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition';
+        pBtn.className = 'sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition';
+      } else {
+        pBtn.className = 'sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-amber-500 text-slate-950 shadow transition';
+        oBtn.className = 'sup-subtab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition';
+      }
+    }
+
+    function updateSubOrderStatus(orderId, subOrderId, newStatus) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const sub = order.subOrders.find(s => s.subOrderId === subOrderId);
+      if (!sub) return;
+      sub.supplierStatus = newStatus;
+      if (newStatus === 'جاهز للسائق' && order.stage === 'preparing') {
+        order.stage = 'awaiting_driver';
+      }
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث حالة ${subOrderId} إلى: ${newStatus}`, 'success');
+    }
+
+    function handleAddSupplierProduct(e) {
+      e.preventDefault();
+      if (!appState.activeSupplierId) return;
+      const name = document.getElementById('newSupProdName').value.trim();
+      const category = document.getElementById('newSupProdCat').value.trim();
+      const unit = document.getElementById('newSupProdUnit').value.trim();
+      const priceIqd = Number(document.getElementById('newSupProdPrice').value);
+
+      appState.products.unshift({
+        id: `prd_${Date.now()}`,
+        supplierId: appState.activeSupplierId,
+        name,
+        category,
+        unit,
+        priceIqd,
+        available: true
+      });
+      saveAppState();
+      e.target.reset();
+      renderSupplierPortal();
+      showToast('تمت إضافة المادة الجديدة إلى قائمة بضاعتك', 'success');
+    }
+
+    function toggleProductAvailability(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+      prod.available = !prod.available;
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث توفر (${prod.name})`, 'info');
+    }
+
+    function deleteProduct(productId) {
+      appState.products = appState.products.filter(p => p.id !== productId);
+      saveAppState();
+      renderAll();
+      showToast('تم حذف المادة', 'info');
+    }
+
+    function renderSupplierPortal() {
+      const selectLogin = document.getElementById('supplierSelectLogin');
+      selectLogin.innerHTML = appState.suppliers.map(s =>
+        `<option value="${s.id}">${s.name} (${s.category})</option>`
+      ).join('');
+
+      const hintsEl = document.getElementById('supplierDemoHints');
+      hintsEl.innerHTML = appState.suppliers.map(s => `
+        <button
+          type="button"
+          onclick="quickFillSupplierDemo('${s.id}', '${s.accessCode}')"
+          class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-300 text-slate-800 font-bold transition">
+          ${s.name}: <span class="font-mono text-amber-700">${s.accessCode}</span>
+        </button>`).join('');
+
+      const supplier = appState.suppliers.find(s => s.id === appState.activeSupplierId);
+      const loginBox = document.getElementById('supplierLoginBox');
+      const dashBox = document.getElementById('supplierDashboard');
+
+      if (!supplier) {
+        loginBox.classList.remove('hidden');
+        dashBox.classList.add('hidden');
+        return;
+      }
+
+      loginBox.classList.add('hidden');
+      dashBox.classList.remove('hidden');
+
+      document.getElementById('supplierWelcomeTitle').textContent = supplier.name;
+      document.getElementById('supplierWelcomeSubtitle').textContent = `${supplier.category} • ${supplier.address}`;
+      document.getElementById('supplierCodeBadge').textContent = `رمز الدخول: ${supplier.accessCode}`;
+
+      // استخراج الطلبات الفرعية الخاصة بهذا التاجر فقط دون تضارب
+      const incoming = [];
+      appState.orders.forEach(order => {
+        order.subOrders.forEach(sub => {
+          if (sub.supplierId === supplier.id) {
+            const market = appState.markets.find(m => m.id === order.marketId);
+            incoming.push({ order, sub, market });
+          }
+        });
+      });
+
+      document.getElementById('supplierIncomingCountBadge').textContent = `${incoming.length} طلب وارد`;
+
+      const ordersContainer = document.getElementById('supplierOrdersSection');
+      if (!incoming.length) {
+        ordersContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200">
+            لا توجد طلبات واردة لهذا المكتب حالياً.
+          </div>`;
+      } else {
+        ordersContainer.innerHTML = incoming.map(({ order, sub, market }) => {
+          const negs = appState.negotiations.filter(n => n.subOrderId === sub.subOrderId);
+          const negInputId = `negMsg_sup_${sub.subOrderId}`;
+          const negPriceId = `negPrice_sup_${sub.subOrderId}`;
+          const waClientMsg = `مرحباً ${market ? market.ownerName : 'صاحب الماركت'} (${market ? market.shopName : ''})، معكم ${supplier.name} بخصوص الطلب ${order.id}.`;
+
+          return `
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+              <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🔔 إشعار طلب جديد</span>
+                    <span class="text-sm font-extrabold text-slate-950 font-mono">${sub.subOrderId}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${order.paymentType === 'credit' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-900'}">
+                      ${order.paymentType === 'credit' ? '🗓️ طلب بالأجل' : '💵 طلب نقدي'}
+                    </span>
+                  </div>
+                  <h4 class="text-base font-extrabold text-slate-900 pt-1">
+                    المحل: ${market ? market.shopName : 'ماركت'} — صاحب المحل: ${market ? market.ownerName : '-'}
+                  </h4>
+                  <p class="text-xs text-slate-600">
+                    📍 العنوان: <strong>${market ? market.address : '-'}</strong> • 📞 الهاتف: <span class="font-mono">${market && market.phone ? market.phone : 'غير مضاف بعد'}</span>
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="triggerWhatsappContact('${market ? (market.whatsapp || market.phone) : ''}', '${market ? market.shopName : 'العميل'}', '${waClientMsg.replace(/'/g, "\\'")}')"
+                    class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold transition flex items-center gap-1">
+                    <span>💬</span>
+                    <span>واتساب العميل</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="updateSubOrderStatus('${order.id}', '${sub.subOrderId}', 'قيد التجهيز')"
+                    class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                    قيد التجهيز
+                  </button>
+                  <button
+                    type="button"
+                    onclick="updateSubOrderStatus('${order.id}', '${sub.subOrderId}', 'جاهز للسائق')"
+                    class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+                    ✓ جاهز للسائق
+                  </button>
+                </div>
+              </div>
+
+              <!-- المواد والأسعار -->
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5 text-xs sm:text-sm">
+                ${sub.items.map(it => `
+                  <div class="flex justify-between items-center py-1 border-b border-slate-200/60 last:border-none">
+                    <span class="font-bold text-slate-800">${it.name} <span class="text-slate-500 font-normal">(${it.unit})</span> × ${it.qty}</span>
+                    <span class="font-extrabold text-slate-950">${formatIqd(it.qty * it.unitPriceIqd)}</span>
+                  </div>`).join('')}
+                <div class="flex justify-between items-center pt-2 text-sm font-extrabold text-emerald-700">
+                  <span>إجمالي حصة المكتب:</span>
+                  <span>${formatIqd(sub.subtotalIqd)}</span>
+                </div>
+              </div>
+
+              <!-- خانة التفاوض مع العميل -->
+              <div class="bg-amber-50/60 rounded-2xl p-3.5 border border-amber-200 space-y-2">
+                <p class="text-xs font-extrabold text-amber-950">🤝 التفاوض مع صاحب الماركت</p>
+                <div class="space-y-1.5 max-h-32 overflow-y-auto custom-scrollbar">
+                  ${negs.length ? negs.map(n => `
+                    <div class="text-xs p-2 rounded-lg bg-white border border-amber-100">
+                      <span class="font-bold text-slate-900">${n.senderRole === 'supplier' ? 'أنت (التاجر)' : 'صاحب الماركت'}:</span> ${n.message}
+                      ${n.proposedPriceIqd ? `<span class="text-emerald-700 font-bold"> • [${formatIqd(n.proposedPriceIqd)}]</span>` : ''}
+                    </div>
+                  `).join('') : '<p class="text-[11px] text-slate-500">لا توجد رسائل تفاوض على هذا الطلب.</p>'}
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="${negInputId}" type="text" placeholder="رد التاجر على التفاوض أو شروط الأجل..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                  <input id="${negPriceId}" type="number" step="250" placeholder="سعر العرض (د.ع)" class="w-full sm:w-36 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold" />
+                  <button
+                    type="button"
+                    onclick="sendNegotiationMessage('${order.id}', '${sub.subOrderId}', '${supplier.id}', 'supplier', '${negInputId}', '${negPriceId}')"
+                    class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shrink-0">
+                    إرسال الرد
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // بضاعة التاجر
+      const myProducts = appState.products.filter(p => p.supplierId === supplier.id);
+      document.getElementById('supplierProductsGrid').innerHTML = myProducts.map(prod => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">${prod.category} • ${prod.unit}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${prod.available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${prod.available ? 'متوفر' : 'غير متوفر'}
+              </span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 mt-1">${prod.name}</h4>
+            <p class="text-base font-extrabold text-blue-700 mt-1">${formatIqd(prod.priceIqd)}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="toggleProductAvailability('${prod.id}')" class="flex-1 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">
+              ${prod.available ? 'تعطيل التوفر' : 'تفعيل التوفر'}
+            </button>
+            <button type="button" onclick="deleteProduct('${prod.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+              حذف
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    /**
+     * ============================================================
+     * بوابة المالك (المفوض الشامل - رمز الدخول 1919)
+     * ============================================================
+     */
+    function handleOwnerLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('ownerPinInput').value.trim();
+      if (pin !== OWNER_PIN) {
+        showToast('رمز الدخول الخاص بالمالك غير صحيح', 'error');
+        return;
+      }
+      appState.ownerUnlocked = true;
+      saveAppState();
+      document.getElementById('ownerPinInput').value = '';
+      renderOwnerPortal();
+      showToast('تم فتح بوابة المالك بكامل الصلاحيات', 'success');
+    }
+
+    function logoutOwner() {
+      appState.ownerUnlocked = false;
+      saveAppState();
+      renderOwnerPortal();
+      showToast('تم قفل بوابة المالك', 'info');
+    }
+
+    function switchOwnerTab(tabName) {
+      appState.activeOwnerTab = tabName;
+      saveAppState();
+      document.querySelectorAll('.owner-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`ownerTab-${tabName}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.owner-tab').forEach(btn => {
+        const isActive = btn.getAttribute('data-owner-tab') === tabName;
+        btn.className = isActive
+          ? 'owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white whitespace-nowrap shadow'
+          : 'owner-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-200 whitespace-nowrap hover:bg-slate-50';
+      });
+    }
+
+    function handleOwnerAddSupplier(e) {
+      e.preventDefault();
+      const name = document.getElementById('ownSupName').value.trim();
+      const category = document.getElementById('ownSupCat').value.trim();
+      const accessCode = document.getElementById('ownSupCode').value.trim();
+      const phone = document.getElementById('ownSupPhone').value.trim();
+      const address = document.getElementById('ownSupAddress').value.trim();
+      const coords = document.getElementById('ownSupCoords').value.trim() || '35.4681, 44.3922';
+
+      if (appState.suppliers.some(s => s.accessCode === accessCode)) {
+        showToast('هذا الرمز السري مستخدم لمكتب آخر، اختر رمزاً مختلفاً', 'warn');
+        return;
+      }
+
+      appState.suppliers.push({
+        id: `sup_${Date.now()}`,
+        name,
+        category,
+        accessCode,
+        phone,
+        whatsapp: phone,
+        address,
+        coords,
+        active: true
+      });
+      saveAppState();
+      e.target.reset();
+      renderAll();
+      showToast(`تم تسجيل المكتب (${name}) برمز دخول: ${accessCode}`, 'success');
+    }
+
+    function updateSupplierCodeByOwner(supId) {
+      const input = document.getElementById(`ownSupCodeEdit_${supId}`);
+      if (!input || !input.value.trim()) return;
+      const sup = appState.suppliers.find(s => s.id === supId);
+      if (!sup) return;
+      sup.accessCode = input.value.trim();
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث رمز الدخول لـ (${sup.name})`, 'success');
+    }
+
+    function updateSupplierWhatsappByOwner(supId) {
+      const input = document.getElementById(`ownSupWaEdit_${supId}`);
+      if (!input) return;
+      const sup = appState.suppliers.find(s => s.id === supId);
+      if (!sup) return;
+      sup.whatsapp = input.value.trim();
+      sup.phone = input.value.trim();
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث رقم واتساب المكتب (${sup.name})`, 'success');
+    }
+
+    function toggleSupplierActive(supId) {
+      const sup = appState.suppliers.find(s => s.id === supId);
+      if (!sup) return;
+      sup.active = !sup.active;
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث حالة (${sup.name})`, 'info');
+    }
+
+    function deleteSupplierByOwner(supId) {
+      appState.suppliers = appState.suppliers.filter(s => s.id !== supId);
+      appState.products = appState.products.filter(p => p.supplierId !== supId);
+      saveAppState();
+      renderAll();
+      showToast('تم حذف المكتب ومنتجاته', 'info');
+    }
+
+    function handleOwnerAddMarket(e) {
+      e.preventDefault();
+      const shopName = document.getElementById('ownMktShop').value.trim();
+      const ownerName = document.getElementById('ownMktOwner').value.trim();
+      const phone = document.getElementById('ownMktPhone').value.trim();
+      const creditLimitIqd = Number(document.getElementById('ownMktCreditLimit').value) || 0;
+      const address = document.getElementById('ownMktAddress').value.trim();
+      const coords = document.getElementById('ownMktCoords').value.trim() || '35.4512, 44.3688';
+      const allowCredit = document.getElementById('ownMktAllowCredit').checked;
+
+      appState.markets.push({
+        id: `mkt_${Date.now()}`,
+        shopName,
+        ownerName,
+        phone,
+        whatsapp: phone,
+        address,
+        coords,
+        allowCredit,
+        creditLimitIqd
+      });
+      saveAppState();
+      e.target.reset();
+      renderAll();
+      showToast(`تم تسجيل الماركت (${shopName}) بنجاح`, 'success');
+    }
+
+    function toggleMarketCredit(mktId) {
+      const m = appState.markets.find(x => x.id === mktId);
+      if (!m) return;
+      m.allowCredit = !m.allowCredit;
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث صلاحية الأجل لـ (${m.shopName})`, 'success');
+    }
+
+    function deleteMarketByOwner(mktId) {
+      if (appState.markets.length <= 1) {
+        showToast('يجب بقاء ماركت واحد على الأقل في النظام', 'warn');
+        return;
+      }
+      appState.markets = appState.markets.filter(x => x.id !== mktId);
+      if (appState.activeMarketId === mktId) appState.activeMarketId = appState.markets[0].id;
+      saveAppState();
+      renderAll();
+      showToast('تم حذف الماركت', 'info');
+    }
+
+    function handleOwnerAddDriver(e) {
+      e.preventDefault();
+      const name = document.getElementById('ownDrvName').value.trim();
+      const phone = document.getElementById('ownDrvPhone').value.trim();
+      const vehicle = document.getElementById('ownDrvVehicle').value.trim();
+      const currentCoords = document.getElementById('ownDrvCoords').value.trim() || '35.4600, 44.3800';
+
+      appState.drivers.push({
+        id: `drv_${Date.now()}`,
+        name,
+        phone,
+        whatsapp: phone,
+        vehicle,
+        currentCoords,
+        status: 'متاح'
+      });
+      saveAppState();
+      e.target.reset();
+      renderAll();
+      showToast(`تمت إضافة السائق (${name})`, 'success');
+    }
+
+    function updateDriverCoords(drvId) {
+      const el = document.getElementById(`drvCoordsInput_${drvId}`);
+      if (!el || !el.value.trim()) return;
+      const drv = appState.drivers.find(d => d.id === drvId);
+      if (!drv) return;
+      drv.currentCoords = el.value.trim();
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث إحداثيات السائق (${drv.name})`, 'success');
+    }
+
+    function assignOrderDriver(orderId, driverId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.driverId = driverId || null;
+      if (driverId && order.stage === 'preparing') {
+        order.stage = 'awaiting_driver';
+      }
+      saveAppState();
+      renderAll();
+      showToast(`تم تعيين السائق للطلب ${orderId}`, 'success');
+    }
+
+    function updateOrderStage(orderId, stage) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.stage = stage;
+      saveAppState();
+      renderAll();
+      showToast(`تم تحديث مسار الطلب ${orderId}`, 'success');
+    }
+
+    function deleteOrderByOwner(orderId) {
+      appState.orders = appState.orders.filter(o => o.id !== orderId);
+      saveAppState();
+      renderAll();
+      showToast(`تم حذف الطلب ${orderId}`, 'info');
+    }
+
+    function handleOwnerSaveSettings(e) {
+      e.preventDefault();
+      appState.settings.platformName = document.getElementById('setPlatformName').value.trim() || 'مندوب';
+      appState.settings.currency = document.getElementById('setCurrency').value.trim() || 'د.ع';
+      appState.settings.ownerWhatsapp = document.getElementById('setOwnerWhatsapp').value.trim() || '07703919918';
+      saveAppState();
+      renderAll();
+      showToast('تم حفظ إعدادات التطبيق بنجاح', 'success');
+    }
+
+    function renderOwnerPortal() {
+      const lockBox = document.getElementById('ownerLockBox');
+      const dashBox = document.getElementById('ownerDashboard');
+
+      if (!appState.ownerUnlocked) {
+        lockBox.classList.remove('hidden');
+        dashBox.classList.add('hidden');
+        return;
+      }
+
+      lockBox.classList.add('hidden');
+      dashBox.classList.remove('hidden');
+
+      const totalSales = appState.orders.reduce((sum, o) =>
+        sum + o.subOrders.reduce((s, sub) => s + sub.subtotalIqd, 0), 0
+      );
+
+      document.getElementById('ownerStatsGrid').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-bold">المكاتب والتجار المسجلون</span>
+          <p class="text-2xl font-extrabold text-blue-700 mt-1">${appState.suppliers.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-bold">العملاء (أصحاب الماركتات)</span>
+          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${appState.markets.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-bold">السائقون المكلفون</span>
+          <p class="text-2xl font-extrabold text-amber-700 mt-1">${appState.drivers.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <span class="text-xs text-slate-500 font-bold">إجمالي قيمة الطلبيات</span>
+          <p class="text-lg sm:text-xl font-extrabold text-slate-950 mt-1">${formatIqd(totalSales)}</p>
+        </div>`;
+
+      // Suppliers List for Owner
+      document.getElementById('ownerSuppliersList').innerHTML = appState.suppliers.map(sup => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">${sup.name}</h4>
+              <p class="text-xs text-slate-500">${sup.category} • ${sup.address}</p>
+              <p class="text-[11px] font-mono text-slate-500 mt-0.5">إحداثيات: ${sup.coords}</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${sup.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${sup.active ? 'نشط' : 'متوقف'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <input id="ownSupCodeEdit_${sup.id}" type="text" value="${sup.accessCode}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 font-mono font-bold" />
+              <button type="button" onclick="updateSupplierCodeByOwner('${sup.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">حفظ الرمز</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="ownSupWaEdit_${sup.id}" type="text" value="${sup.whatsapp || ''}" placeholder="رقم واتساب التاجر" class="flex-1 rounded-lg border border-slate-300 px-2 py-1 font-mono" />
+              <button type="button" onclick="updateSupplierWhatsappByOwner('${sup.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">واتساب</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+            <button type="button" onclick="toggleSupplierActive('${sup.id}')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">
+              ${sup.active ? 'إيقاف المكتب' : 'تفعيل المكتب'}
+            </button>
+            <button type="button" onclick="deleteSupplierByOwner('${sup.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">
+              حذف المكتب
+            </button>
+          </div>
+        </div>`).join('');
+
+      // Markets List for Owner
+      document.getElementById('ownerMarketsList').innerHTML = appState.markets.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-base font-extrabold text-slate-900">${m.shopName}</h4>
+              <p class="text-xs text-slate-600">صاحب المحل: <strong>${m.ownerName}</strong> • الهاتف: <span class="font-mono">${m.phone || 'غير مضاف'}</span></p>
+              <p class="text-xs text-slate-500">📍 ${m.address} • <span class="font-mono">${m.coords}</span></p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${m.allowCredit ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}">
+              ${m.allowCredit ? 'أجل مسموح' : 'نقدي فقط'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-700">سقف الأجل: <strong>${formatIqd(m.creditLimitIqd)}</strong></p>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+            <button type="button" onclick="toggleMarketCredit('${m.id}')" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold">
+              ${m.allowCredit ? 'إلغاء صلاحية الأجل' : 'تفعيل صلاحية الأجل'}
+            </button>
+            <button type="button" onclick="deleteMarketByOwner('${m.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">
+              حذف الماركت
+            </button>
+          </div>
+        </div>`).join('');
+
+      // Drivers List for Owner
+      document.getElementById('ownerDriversList').innerHTML = appState.drivers.map(d => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-slate-900">🚚 ${d.name}</h4>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">${d.status}</span>
+          </div>
+          <p class="text-xs text-slate-600">المركبة: <strong>${d.vehicle}</strong> • الهاتف: <span class="font-mono">${d.phone || '-'}</span></p>
+          <div class="flex items-center gap-1.5">
+            <input id="drvCoordsInput_${d.id}" type="text" value="${d.currentCoords}" class="flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono" />
+            <button type="button" onclick="updateDriverCoords('${d.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">تحديث</button>
+            <a href="${buildGoogleMapsUrl(d.currentCoords)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">خريطة</a>
+          </div>
+        </div>`).join('');
+
+      // Dispatch & Live Coordinates / Driver-Client Messaging
+      document.getElementById('dispatchOrdersContainer').innerHTML = appState.orders.map(order => {
+        const market = appState.markets.find(m => m.id === order.marketId);
+        const chatInputId = `ownDrvChat_${order.id}`;
+        const orderMsgs = appState.messages.filter(m => m.orderId === order.id);
+
+        const pickupLinks = order.subOrders.map(sub => {
+          const sup = appState.suppliers.find(s => s.id === sub.supplierId);
+          return `<a href="${buildGoogleMapsUrl(sub.pickupCoords)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200">
+            📦 استلام من ${sup ? sup.name : 'مكتب'} (${sub.pickupCoords})
+          </a>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-sm font-extrabold text-slate-900">${order.id}</span>
+                <span class="text-xs font-bold text-slate-600 mr-2">العميل: ${market ? market.shopName : '-'} (${market ? market.address : ''})</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="assignOrderDriver('${order.id}', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                  <option value="">-- اختر السائق --</option>
+                  ${appState.drivers.map(d => `<option value="${d.id}" ${order.driverId === d.id ? 'selected' : ''}>${d.name} (${d.vehicle})</option>`).join('')}
+                </select>
+                <select onchange="updateOrderStage('${order.id}', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                  ${ORDER_STAGES.map(st => `<option value="${st.key}" ${order.stage === st.key ? 'selected' : ''}>${st.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${pickupLinks}
+              ${market ? `<a href="${buildGoogleMapsUrl(market.coords)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold border border-emerald-200">
+                🏪 تسليم إلى ${market.shopName} (${market.coords})
+              </a>` : ''}
+            </div>
+
+            <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+              <p class="text-xs font-extrabold text-slate-800">💬 مراسلة السائق والعميل حول مسار ومصير الطلب</p>
+              <div class="space-y-1 max-h-28 overflow-y-auto custom-scrollbar">
+                ${orderMsgs.map(m => `<div class="text-xs text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-lg"><strong>${m.senderRole === 'driver' ? 'السائق' : 'العميل'}:</strong> ${m.text}</div>`).join('') || '<p class="text-[11px] text-slate-400">لا توجد رسائل بعد.</p>'}
+              </div>
+              <div class="flex gap-2">
+                <input id="${chatInputId}" type="text" placeholder="إرسال تحديث من السائق إلى العميل (مثال: تم استلام البضاعة ونتجه إليك)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+                <button type="button" onclick="sendDriverClientMessage('${order.id}', 'driver', '${chatInputId}')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
+                  إرسال باسم السائق
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // All Orders Overview
+      document.getElementById('ownerAllOrdersContainer').innerHTML = appState.orders.map(order => {
+        const market = appState.markets.find(m => m.id === order.marketId);
+        const total = order.subOrders.reduce((s, sub) => s + sub.subtotalIqd, 0);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold text-slate-950 font-mono">${order.id} <span class="font-sans text-xs text-slate-500">(${order.createdAt})</span></p>
+              <p class="text-xs text-slate-600">الماركت: <strong>${market ? market.shopName : '-'}</strong> • عدد المكاتب: <strong>${order.subOrders.length}</strong> • الإجمالي: <strong class="text-emerald-700">${formatIqd(total)}</strong></p>
+            </div>
+            <button type="button" onclick="deleteOrderByOwner('${order.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+              حذف الطلب
+            </button>
+          </div>`;
+      }).join('');
+
+      // Settings Form & SQL Schema
+      document.getElementById('setPlatformName').value = appState.settings.platformName;
+      document.getElementById('setCurrency').value = appState.settings.currency;
+      document.getElementById('setOwnerWhatsapp').value = appState.settings.ownerWhatsapp;
+      document.getElementById('supabaseSqlPre').textContent = getSupabaseSchemaSql();
+
+      switchOwnerTab(appState.activeOwnerTab || 'suppliers');
+    }
+
+    /**
+     * مخطط قاعدة البيانات السحابية Supabase SQL
+     */
+    function getSupabaseSchemaSql() {
+      return `-- مخطط قاعدة بيانات تطبيق «مندوب» (المالك: عبدالله أحمد عبيد - 07703919918)
+CREATE TABLE IF NOT EXISTS public.suppliers (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  category text NOT NULL,
+  access_code text UNIQUE NOT NULL,
+  phone text DEFAULT '',
+  whatsapp text DEFAULT '',
+  address text NOT NULL,
+  coords text DEFAULT '35.4681, 44.3922',
+  active boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.markets (
+  id text PRIMARY KEY,
+  shop_name text NOT NULL,
+  owner_name text NOT NULL,
+  phone text DEFAULT '',
+  whatsapp text DEFAULT '',
+  address text NOT NULL,
+  coords text DEFAULT '35.4512, 44.3688',
+  allow_credit boolean DEFAULT false,
+  credit_limit_iqd bigint DEFAULT 0,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.products (
+  id text PRIMARY KEY,
+  supplier_id text NOT NULL REFERENCES public.suppliers(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  category text NOT NULL,
+  unit text NOT NULL,
+  price_iqd bigint NOT NULL,
+  available boolean DEFAULT true
+);
+
+CREATE TABLE IF NOT EXISTS public.drivers (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  phone text DEFAULT '',
+  whatsapp text DEFAULT '',
+  vehicle text NOT NULL,
+  current_coords text DEFAULT '35.4600, 44.3800',
+  status text DEFAULT 'متاح'
+);
+
+CREATE TABLE IF NOT EXISTS public.orders (
+  id text PRIMARY KEY,
+  market_id text NOT NULL REFERENCES public.markets(id) ON DELETE CASCADE,
+  payment_type text DEFAULT 'cash',
+  stage text DEFAULT 'preparing',
+  driver_id text REFERENCES public.drivers(id) ON DELETE SET NULL,
+  notes text DEFAULT '',
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.sub_orders (
+  sub_order_id text PRIMARY KEY,
+  order_id text NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  supplier_id text NOT NULL REFERENCES public.suppliers(id) ON DELETE CASCADE,
+  pickup_coords text DEFAULT '',
+  drop_coords text DEFAULT '',
+  items jsonb NOT NULL DEFAULT '[]'::jsonb,
+  subtotal_iqd bigint NOT NULL DEFAULT 0,
+  supplier_status text DEFAULT 'قيد التجهيز'
+);
+
+CREATE TABLE IF NOT EXISTS public.negotiations (
+  id text PRIMARY KEY,
+  order_id text NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  sub_order_id text NOT NULL,
+  supplier_id text NOT NULL,
+  market_id text NOT NULL,
+  sender_role text NOT NULL,
+  message text NOT NULL,
+  proposed_price_iqd bigint,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.messages (
+  id text PRIMARY KEY,
+  order_id text NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  market_id text NOT NULL,
+  driver_id text,
+  sender_role text NOT NULL,
+  text text NOT NULL,
+  coords text DEFAULT '',
+  created_at timestamptz DEFAULT now()
+);`;
+    }
+
+    function copySupabaseSql() {
+      const sql = getSupabaseSchemaSql();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sql).catch(() => fallbackCopy(sql));
+        } else {
+          fallbackCopy(sql);
+        }
+        showToast('تم نسخ سكربت Supabase SQL بالكامل', 'success');
+      } catch (e) {
+        fallbackCopy(sql);
+        showToast('تم نسخ سكربت Supabase SQL بالكامل', 'success');
+      }
+    }
+
+    /**
+     * نافذة الحقوق والملكية والتواصل
+     */
+    function openRightsModal() {
+      const phone = appState.settings.ownerWhatsapp || '07703919918';
+      const cleanWa = normalizeIraqWhatsapp(phone) || '9647703919918';
+      document.getElementById('rightsPhoneDisplay').textContent = phone;
+      document.getElementById('rightsWhatsappLink').href =
+        `https://wa.me/${cleanWa}?text=${encodeURIComponent('مرحباً عبدالله، أتواصل معك بخصوص تطبيق مندوب.')}`;
+      document.getElementById('rightsModal').classList.remove('hidden');
+    }
+
+    function closeRightsModal() {
+      document.getElementById('rightsModal').classList.add('hidden');
+    }
+
+    function renderBrandingAndFooter() {
+      const name = appState.settings.platformName || 'مندوب';
+      const phone = appState.settings.ownerWhatsapp || '07703919918';
+      const cleanWa = normalizeIraqWhatsapp(phone) || '9647703919918';
+
+      document.getElementById('headerBrandName').textContent = name;
+      document.getElementById('footerPhoneText').textContent = phone;
+      document.getElementById('footerWhatsappBtn').href =
+        `https://wa.me/${cleanWa}?text=${encodeURIComponent(`مرحباً عبدالله، أتواصل معك بخصوص تطبيق ${name}.`)}`;
+    }
+
+    function renderAll() {
+      renderBrandingAndFooter();
+      updateCartBadge();
+      renderClientPortal();
+      renderSupplierPortal();
+      renderOwnerPortal();
+    }
+
+    /**
+     * تهيئة PWA Manifest بأمان دون أخطاء
+     */
+    function initPwaManifestSafe() {
+      try {
+        const manifestObj = {
+          name: 'مندوب — منصة الجملة والماركتات',
+          short_name: 'مندوب',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          dir: 'rtl',
+          lang: 'ar'
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = url;
+        document.head.appendChild(link);
+      } catch (err) {
+        // تجاهل آمن في بيئات المعاينة المقيدة
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPwaManifestSafe();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
